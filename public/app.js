@@ -53,9 +53,6 @@ function fillTable(id, students, toCells) {
     for (const value of toCells(student)) {
       const cell = row.insertCell();
       if (value instanceof Node) cell.append(value);
-      // PROBLEM 11: stored XSS
-      // else cell.innerHTML = value?.num ? value.text : value;
-      // FIXED 11:
       else cell.textContent = value?.num ? value.text : value;
       if (value?.num) cell.className = 'num';
     }
@@ -79,6 +76,8 @@ const pages = {
     const search = $('searchForm').elements.search.value;
     const students = await api('/students?search=' + encodeURIComponent(search));
     $('studentCount').textContent = students.length === 1 ? '1 student' : students.length + ' students';
+    const found = [...students];
+    if (found.length === 0) toast('No students found');
     fillTable('studentRows', students, (s) => [
       s.roll, s.name, s.class, s.email, attendance(s.attendance), number(s.marks), gradeBadge(s.grade), removeButton(s)
     ]);
@@ -147,10 +146,6 @@ function showAuth(formId) {
 function showApp(name) {
   $('auth').hidden = true;
   $('shell').hidden = false;
-  // PROBLEM 12: promise not handled
-  // $('userName').textContent = name;
-  // openPage();
-  // FIXED 12:
   $('userName').textContent = name;
   openPage().catch((err) => toast(err.message));
 }
