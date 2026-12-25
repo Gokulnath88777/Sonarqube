@@ -1,12 +1,16 @@
 const express = require('express');
 const crypto = require('crypto');
 const fs = require('fs');
+const path = require('path');
 const sqlite3 = require('sqlite3');
 const { seed } = require('./db');
 const { getGrade, isValidMarks, getAverage } = require('./grades');
 const { buildClassAReport, buildClassBReport } = require('./reports');
 
 const app = express();
+// PROBLEM 1: without the next line, Express reveals itself in every response
+// FIXED 1:
+app.disable('x-powered-by');
 app.use(express.json());
 app.use(express.static(`${__dirname}/../public`));
 
@@ -15,8 +19,13 @@ const db = new sqlite3.Database(':memory:');
 const sessions = new Map();
 const resetCodes = new Map();
 
-function hashPassword(password) {
-  return crypto.createHash('md5').update(password).digest('hex');
+// PROBLEM 2: MD5 is a weak hash for passwords
+// function hashPassword(password) {
+//   return crypto.createHash('md5').update(password).digest('hex');
+// }
+// FIXED 2:
+function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  return salt + ':' + crypto.scryptSync(String(password), salt, 64).toString('hex');
 }
 
 seed(db, hashPassword);
@@ -34,9 +43,15 @@ function sendError(res, err) {
 
 app.post('/api/login', (req, res) => {
   const { username, password } = req.body;
-  db.get("SELECT * FROM users WHERE username = '" + username + "' AND password = '" + hashPassword(password) + "'", (err, user) => {
+  // PROBLEM 3: SQL injection in login (swap together with number 2)
+  // db.get("SELECT * FROM users WHERE username = '" + username + "' AND password = '" + hashPassword(password) + "'", (err, user) => {
+  //   if (err) return sendError(res, err);
+  //   if (!user) return res.status(401).json({ error: 'Wrong username or password' });
+  // FIXED 3:
+  db.get('SELECT * FROM users WHERE username = ?', [username], (err, user) => {
     if (err) return sendError(res, err);
-    if (!user) return res.status(401).json({ error: 'Wrong username or password' });
+    const isCorrect = user && user.password === hashPassword(password, user.password.split(':')[0]);
+    if (!isCorrect) return res.status(401).json({ error: 'Wrong username or password' });
     const sessionId = crypto.randomUUID();
     sessions.set(sessionId, user);
     res.cookie('sid', sessionId, { httpOnly: true, sameSite: 'strict' });
@@ -46,7 +61,10 @@ app.post('/api/login', (req, res) => {
 
 app.post('/api/forgot-password', (req, res) => {
   const { username } = req.body;
-  const code = String(Math.floor(100000 + Math.random() * 900000));
+  // PROBLEM 4: Math.random is predictable
+  // const code = String(Math.floor(100000 + Math.random() * 900000));
+  // FIXED 4:
+  const code = String(crypto.randomInt(100000, 1000000));
   resetCodes.set(username, code);
   // Stands in for sending an email.
   console.log(`[email to ${username}] Your password reset code is ${code}`);
@@ -102,7 +120,10 @@ app.get('/api/dashboard', (req, res) => {
 
 app.get('/api/students', (req, res) => {
   const search = req.query.search || '';
-  db.all("SELECT * FROM students WHERE name LIKE '%" + search + "%'", (err, rows) => {
+  // PROBLEM 5: SQL injection in search
+  // db.all("SELECT * FROM students WHERE name LIKE '%" + search + "%'", (err, rows) => {
+  // FIXED 5:
+  db.all('SELECT * FROM students WHERE name LIKE ?', ['%' + search + '%'], (err, rows) => {
     if (err) return sendError(res, err);
     res.json(rows.map(withResult));
   });
@@ -139,7 +160,12 @@ app.post('/api/results', (req, res) => {
     try {
       res.json(rows.map((student) => {
         const { internal, exam } = student;
-        const final = eval(req.body.formula);
+        // PROBLEM 6: eval runs any code the user types
+        // const final = eval(req.body.formula);
+        // FIXED 6:
+        const match = /^internal \* (\d+(?:\.\d+)?) \+ exam \* (\d+(?:\.\d+)?)$/.exec(req.body.formula);
+        if (!match) throw new Error('Use this format: internal * 0.4 + exam * 0.6');
+        const final = internal * Number(match[1]) + exam * Number(match[2]);
         return { ...student, final, grade: getGrade(final) };
       }));
     } catch (error) {
@@ -162,7 +188,10 @@ app.get('/api/reports/:className', (req, res) => {
 // ---------- Notices ----------
 
 app.get('/api/notices', (req, res) => {
-  fs.readFile(__dirname + '/../notices/' + req.query.file, 'utf8', (err, text) => {
+  // PROBLEM 7: path traversal in notices
+  // fs.readFile(__dirname + '/../notices/' + req.query.file, 'utf8', (err, text) => {
+  // FIXED 7:
+  fs.readFile(__dirname + '/../notices/' + path.basename(String(req.query.file)), 'utf8', (err, text) => {
     if (err) return sendError(res, err);
     res.type('text/plain').send(text);
   });

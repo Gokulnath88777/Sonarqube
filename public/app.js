@@ -53,7 +53,10 @@ function fillTable(id, students, toCells) {
     for (const value of toCells(student)) {
       const cell = row.insertCell();
       if (value instanceof Node) cell.append(value);
-      else cell.innerHTML = value?.num ? value.text : value;
+      // PROBLEM 11: stored XSS
+      // else cell.innerHTML = value?.num ? value.text : value;
+      // FIXED 11:
+      else cell.textContent = value?.num ? value.text : value;
       if (value?.num) cell.className = 'num';
     }
   }
@@ -144,8 +147,12 @@ function showAuth(formId) {
 function showApp(name) {
   $('auth').hidden = true;
   $('shell').hidden = false;
+  // PROBLEM 12: promise not handled
+  // $('userName').textContent = name;
+  // openPage();
+  // FIXED 12:
   $('userName').textContent = name;
-  openPage();
+  openPage().catch((err) => toast(err.message));
 }
 
 for (const button of document.querySelectorAll('[data-auth]')) {

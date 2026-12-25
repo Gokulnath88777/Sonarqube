@@ -57,35 +57,35 @@ Use Node 22 or newer.
 
 | Where | Problem | Fix |
 |---|---|---|
-| `app.js:37` | Login SQL built from user input | Use `?` placeholders and pass the values separately |
-| `app.js:105` | Search SQL built from user input | Use `LIKE ?` and pass the search text separately |
-| `app.js:142` | `eval` on user input | Remove `eval`; accept two percentages instead of a formula |
-| `public/app.js:56` | Student details put in the page with `innerHTML` | Use `textContent`. SonarQube may not flag this one, so review it by hand |
-| `app.js:165` | File path built from user input | Use `path.basename(req.query.file)`, or allow only known file names |
-| `app.js:19` | MD5 used for passwords | Use `crypto.scrypt` with a random salt |
-| `app.js:49` | `Math.random` for a reset code | Use `crypto.randomInt` |
-| `app.js:9` | Express reveals itself in a response header | `app.disable('x-powered-by')` |
+| `app.js:47` | Login SQL built from user input | Use `?` placeholders and pass the values separately |
+| `app.js:124` | Search SQL built from user input | Use `LIKE ?` and pass the search text separately |
+| `app.js:164` | `eval` on user input | Remove `eval`; accept two percentages instead of a formula |
+| `public/app.js:57` | Student details put in the page with `innerHTML` | Use `textContent`. SonarQube may not flag this one, so review it by hand |
+| `app.js:192` | File path built from user input | Use `path.basename(req.query.file)`, or allow only known file names |
+| `app.js:24` | MD5 used for passwords | Use `crypto.scrypt` with a random salt |
+| `app.js:65` | `Math.random` for a reset code | Use `crypto.randomInt` |
+| `app.js:10` | Express reveals itself in a response header | `app.disable('x-powered-by')` |
 
 ### Bugs
 
 | Where | Problem | Fix |
 |---|---|---|
-| `grades.js:6` | Same condition twice, so nobody can get a C | Change it to `marks >= 40` |
-| `grades.js:14` | Same check on both sides of `&&`, so 500 marks is accepted | Change the second to `marks <= 100` |
-| `grades.js:27` | Code after `return` never runs | Delete it |
+| `grades.js:7` | Same condition twice, so nobody can get a C | Change it to `marks >= 40` |
+| `grades.js:19` | Same check on both sides of `&&`, so 500 marks is accepted | Change the second to `marks <= 100` |
+| `grades.js:35` | Code after `return` never runs | Delete it |
 
 ### Code smells
 
 | Where | Problem | Fix |
 |---|---|---|
-| `grades.js:22` | Unused variable `highest` | Delete it |
-| `grades.js:21-23` | Old `var` keyword | Use `let` |
-| `grades.js:14` | Long way to return true or false | Return the condition directly |
+| `grades.js:29` | Unused variable `highest` | Delete it |
+| `grades.js:28-30` | Old `var` keyword | Use `let` |
+| `grades.js:19` | Long way to return true or false | Return the condition directly |
 | `reports.js` | Two almost identical functions | Use one function that takes the class name |
 
 ### A finding to discuss
 
-`public/app.js:148`: SonarQube says the promise from `openPage()` is not handled. But `openPage`
+`public/app.js:152`: SonarQube says the promise from `openPage()` is not handled. But `openPage`
 already catches loading errors itself, so the real risk is low. A person still has to review the results.
 
 ## 4. What SonarQube found and missed
@@ -97,23 +97,23 @@ The quality gate **passed**, with 8 issues, 22.3% coverage and 5.8% duplication.
 
 | Where | Problem | Impact |
 |---|---|---|
-| `app.js:19` | MD5 used for passwords | Security: High |
-| `app.js:142` | `eval` on user input | Security: High |
-| `app.js:49` | `Math.random` for a reset code | Security: Medium |
-| `app.js:9` | Express reveals itself | Security: Low |
-| `grades.js:6` | Same condition twice | Reliability: Medium |
-| `grades.js:14` | Same check on both sides of `&&` | Reliability: Medium |
-| `grades.js:27` | Unreachable code | Reliability: Medium |
-| `public/app.js:148` | Promise not handled | Reliability: Medium |
+| `app.js:24` | MD5 used for passwords | Security: High |
+| `app.js:164` | `eval` on user input | Security: High |
+| `app.js:65` | `Math.random` for a reset code | Security: Medium |
+| `app.js:10` | Express reveals itself | Security: Low |
+| `grades.js:7` | Same condition twice | Reliability: Medium |
+| `grades.js:19` | Same check on both sides of `&&` | Reliability: Medium |
+| `grades.js:35` | Unreachable code | Reliability: Medium |
+| `public/app.js:152` | Promise not handled | Reliability: Medium |
 
 ### Missed
 
 | Where | Problem |
 |---|---|
-| `app.js:37` | SQL injection in login |
-| `app.js:105` | SQL injection in search |
-| `public/app.js:56` | Stored XSS |
-| `app.js:165` | Path traversal |
+| `app.js:47` | SQL injection in login |
+| `app.js:124` | SQL injection in search |
+| `public/app.js:57` | Stored XSS |
+| `app.js:192` | Path traversal |
 | `app.js`, delete student | Any signed-in user can delete students |
 | `app.js`, reset password | Reset codes never expire and can be guessed without limit |
 
