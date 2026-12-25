@@ -50,6 +50,14 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
 
+  # Runs only if the scan job passed. If the scan fails, GitHub shows this job as skipped.
+  after-scan:
+    name: Next job after scan
+    needs: scan
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "The scan and quality gate passed, so this job was picked up."
+
   # 3. Create the Docker image and save it for the deploy job
   # build:
   #   name: Build image
