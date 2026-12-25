@@ -20,6 +20,8 @@ function getAverage(students) {
     total += student.marks;
   }
   return Math.round(total / students.length);
+  // ISSUE 1 (Reliability): code after return never runs
+  console.log('Average calculated');
 }
 
 module.exports = { getGrade, isValidMarks, getAverage };

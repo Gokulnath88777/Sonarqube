@@ -1,6 +1,6 @@
 # CampusDesk: a SonarQube teaching demo
 
-A small school management system with four code issues and some duplicate code left in on purpose.
+A small school management system with four code issues left in on purpose.
 **Run it on your own computer only. Never deploy it.**
 
 ## 1. Run the app
@@ -40,10 +40,7 @@ npm run coverage
 
 | No. | Where | Problem | Area | Fix |
 |---|---|---|---|---|
-| 1 | `public/index.html:14` | Image without alt text | Reliability | Add `alt="CampusDesk logo"` |
-| 2 | `public/index.html:109` | Table without header cells | Reliability | Use `th` in the first row |
-| 3 | `src/reports.js:54` | Function too complex | Maintainability | Return early instead of nesting `if`s |
-| 4 | `public/index.html:133` | Old `align` attribute | Maintainability | Use CSS `text-align` |
-
-**Duplicate code:** in `src/reports.js`, the class A and B result reports are copies, and so are the
-two attendance reports (`src/reports.js:89`). Use one function that takes the class name.
+| 1 | `src/grades.js:23` | Code after `return` never runs | Reliability | Delete it |
+| 2 | `public/index.html:108` | Table without header cells | Reliability | Use `th` in the first row |
+| 3 | `src/reports.js:31` | Function too complex | Maintainability | Return early instead of nesting `if`s |
+| 4 | `public/index.html:132` | Old `align` attribute | Maintainability | Use CSS `text-align` |

@@ -5,7 +5,7 @@ const path = require('path');
 const sqlite3 = require('sqlite3');
 const { seed } = require('./db');
 const { getGrade, isValidMarks, getAverage } = require('./grades');
-const { buildClassAReport, buildClassBReport, buildSummary } = require('./reports');
+const { buildClassReport, buildSummary } = require('./reports');
 
 const app = express();
 app.disable('x-powered-by');
@@ -159,9 +159,8 @@ app.get('/api/reports/:className', (req, res) => {
   db.all('SELECT * FROM students', (err, rows) => {
     if (err) return sendError(res, err);
     const students = rows.map(withResult);
-    const isClassA = req.params.className === '10-A';
-    const report = isClassA ? buildClassAReport(students) : buildClassBReport(students);
-    res.json({ text: report + buildSummary(students, req.params.className) });
+    const { className } = req.params;
+    res.json({ text: buildClassReport(students, className) + buildSummary(students, className) });
   });
 });
 
