@@ -1,0 +1,16 @@
+{
+  "name": "student-api",
+  "version": "1.0.0",
+  "description": "Deliberately flawed API for teaching code scanning. Run locally only.",
+  "private": true,
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info"
+  },
+  "dependencies": {
+    "express": "4.16.0",
+    "sqlite3": "5.1.7"
+  }
+}

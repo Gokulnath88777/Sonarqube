@@ -1,0 +1,84 @@
+name: Test, scan, build and deploy
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  # 1. Run the tests and save the coverage report
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run tests and create lcov.info
+        run: npm run coverage
+        continue-on-error: true  # Two tests fail on purpose. Remove this in a real project.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: lcov.info
+          if-no-files-found: error
+
+  # 2. Scan the code with SonarQube and check the quality gate
+  scan:
+    name: SonarQube scan
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+      # Stops the pipeline here when the quality gate is red
+      - uses: SonarSource/sonarqube-quality-gate-action@cf038b0e0cdecfa9e56c198bbb7d21d751d62c3b # v1.2.0
+        timeout-minutes: 5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+  # 3. Create the Docker image and save it for the deploy job
+  # build:
+  #   name: Build image
+  #   needs: scan
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Build the image
+  #       run: docker build -t "campusdesk:${{ github.sha }}" .
+  #     - name: Save the image to a file
+  #       run: docker save "campusdesk:${{ github.sha }}" | gzip > image.tar.gz
+  #     - uses: actions/upload-artifact@v4
+  #       with:
+  #         name: image
+  #         path: image.tar.gz
+  #         retention-days: 1
+
+  # 4. Practice deploy: runs the image on GitHub's temporary machine only.
+  #    CampusDesk is unsafe on purpose, so never deploy it to a real server.
+  # deploy:
+  #   name: Practice deploy
+  #   needs: build
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/download-artifact@v4
+  #       with:
+  #         name: image
+  #     - name: Load the image
+  #       run: docker load --input image.tar.gz
+  #     - name: Start the app
+  #       run: docker run -d --name campusdesk "campusdesk:${{ github.sha }}"
+     

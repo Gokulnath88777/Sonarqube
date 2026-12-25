@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusDesk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="auth" class="auth" hidden>
+  <div class="auth-box">
+    <p class="brand">CampusDesk</p>
+
+    <form id="loginForm">
+      <h1>Sign in</h1>
+      <p class="muted">Manage students, results and reports.</p>
+      <label>Username <input name="username" autocomplete="off" required></label>
+      <label>Password <input name="password" type="password" autocomplete="off" required></label>
+      <p class="error" role="alert"></p>
+      <button>Sign in</button>
+      <button type="button" class="link" data-auth="forgotForm">Forgot password?</button>
+    </form>
+
+    <form id="forgotForm" hidden>
+      <h1>Reset password</h1>
+      <p class="muted">We'll send a 6-digit code to the email on the account.</p>
+      <label>Username <input name="username" autocomplete="off" required></label>
+      <p class="error" role="alert"></p>
+      <button>Send code</button>
+      <button type="button" class="link" data-auth="loginForm">Back to sign in</button>
+    </form>
+
+    <form id="resetForm" hidden>
+      <h1>Enter your code</h1>
+      <p class="muted">Then choose a new password.</p>
+      <label>6-digit code <input name="code" inputmode="numeric" autocomplete="off" required></label>
+      <label>New password <input name="password" type="password" autocomplete="new-password" required></label>
+      <p class="error" role="alert"></p>
+      <button>Change password</button>
+      <button type="button" class="link" data-auth="loginForm">Back to sign in</button>
+    </form>
+  </div>
+</div>
+
+<div id="shell" class="shell" hidden>
+  <aside>
+    <p class="brand">CampusDesk</p>
+    <nav aria-label="Main">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#students">Students</a>
+      <a href="#results">Results</a>
+      <a href="#reports">Reports</a>
+    </nav>
+    <div class="account">
+      <span id="userName"></span>
+      <button class="link" id="logout">Sign out</button>
+    </div>
+  </aside>
+
+  <main>
+    <section id="dashboard" hidden>
+      <h1>Dashboard</h1>
+      <dl class="stats">
+        <div><dt>Students</dt><dd id="statTotal"></dd></div>
+        <div><dt>Average marks</dt><dd id="statAverage"></dd></div>
+        <div><dt>Passed</dt><dd id="statPassed"></dd></div>
+        <div><dt>Attendance below 75%</dt><dd id="statLow"></dd></div>
+      </dl>
+      <div class="columns">
+        <div class="panel">
+          <h2>Top performers</h2>
+          <table><thead><tr><th>Name</th><th>Class</th><th class="num">Marks</th><th>Grade</th></tr></thead><tbody id="topRows"></tbody></table>
+        </div>
+        <div class="panel">
+          <h2>Needs attention</h2>
+          <table><thead><tr><th>Name</th><th>Class</th><th class="num">Marks</th><th class="num">Attendance</th></tr></thead><tbody id="attentionRows"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="students" hidden>
+      <div class="head"><h1>Students</h1><button id="openAdd">Add student</button></div>
+      <div class="panel">
+        <form id="searchForm" class="bar">
+          <input name="search" aria-label="Search students by name" placeholder="Search by name" autocomplete="off">
+          <button class="secondary">Search</button>
+          <span class="muted" id="studentCount" role="status"></span>
+        </form>
+        <div class="scroll"><table><thead><tr><th>Roll no.</th><th>Name</th><th>Class</th><th>Email</th><th class="num">Attendance</th><th class="num">Marks</th><th>Grade</th><th></th></tr></thead><tbody id="studentRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="results" hidden>
+      <h1>Results</h1>
+      <div class="panel">
+        <form id="formulaForm" class="bar">
+          <label class="grow">Final marks formula <input name="formula" value="internal * 0.4 + exam * 0.6" autocomplete="off" required></label>
+          <button>Calculate results</button>
+        </form>
+        <p class="muted">Use <code>internal</code> and <code>exam</code>. Both are out of 100.</p>
+        <p class="error" id="formulaError" role="alert"></p>
+        <div class="scroll"><table><thead><tr><th>Roll no.</th><th>Name</th><th>Class</th><th class="num">Internal</th><th class="num">Exam</th><th class="num">Final</th><th>Grade</th></tr></thead><tbody id="resultRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="reports" hidden>
+      <h1>Reports</h1>
+      <div class="panel">
+        <form id="reportForm" class="bar">
+          <label>Class <select name="className"><option>10-A</option><option>10-B</option></select></label>
+          <button>Generate report</button>
+          <button type="button" class="secondary" id="printReport">Print</button>
+        </form>
+        <pre id="reportText"></pre>
+      </div>
+      <p class="bar">School notices:
+        <a href="/api/notices?file=holiday.txt" target="_blank">Holiday</a>
+        <a href="/api/notices?file=exams.txt" target="_blank">Exams</a>
+      </p>
+    </section>
+  </main>
+</div>
+
+<dialog id="addDialog" aria-labelledby="addTitle">
+  <form id="addForm">
+    <h2 id="addTitle">Add student</h2>
+    <div class="fields">
+      <label>Full name <input name="name" required></label>
+      <label>Roll number <input name="roll" required></label>
+      <label>Class <select name="className"><option>10-A</option><option>10-B</option></select></label>
+      <label>Email <input name="email" type="email" required></label>
+      <label>Attendance % <input name="attendance" type="number" min="0" max="100" required></label>
+      <label>Internal marks <input name="internal" type="number" required></label>
+      <label>Exam marks <input name="exam" type="number" required></label>
+    </div>
+    <p class="error" role="alert"></p>
+    <div class="actions"><button type="button" class="secondary" id="closeAdd">Cancel</button><button>Save student</button></div>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
